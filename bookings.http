@@ -1,0 +1,57 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการจองหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+GET {{host}}/bookings?page=1&limit=3
+
+### กรองด้วย room และ date แบบคู่ ต้องได้ 200
+GET {{host}}/bookings?room=R301&date=2026-12-08
+
+### ค้นหาจากชื่อผู้จอง ไม่แยกตัวพิมพ์ใหญ่เล็ก ต้องได้ 200
+GET {{host}}/bookings/search?q=สมชาย
+
+### อ่านการจองรหัส 3 ต้องได้ 200
+GET {{host}}/bookings/3
+
+### date ไม่อยู่ในรูปแบบ YYYY-MM-DD ต้องได้ 400
+GET {{host}}/bookings?date=08-12-2026
+
+### room ไม่อยู่ในรายการที่กำหนด ต้องได้ 400
+GET {{host}}/bookings?room=R999
+
+### สร้างการจองใหม่ ต้องได้ 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "นฤมล ตั้งใจ",
+  "date": "2026-12-13",
+  "startHour": 10,
+  "hours": 2
+}
+
+### สร้างการจอง startHour นอกช่วง ต้องได้ 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-12-13",
+  "startHour": 19,
+  "hours": 2
+}
+
+### แก้จำนวนชั่วโมงจองรหัส 3 ต้องได้ 200
+PATCH {{host}}/bookings/3
+Content-Type: application/json
+
+{
+  "hours": 2
+}
+
+### อ่านการจองที่ไม่มี ต้องได้ 404
+GET {{host}}/bookings/99
+
+### ลบการจองรหัส 11 ต้องได้ 204
+DELETE {{host}}/bookings/11

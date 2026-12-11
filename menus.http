@@ -1,0 +1,57 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการอาหารหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+GET {{host}}/menus?page=1&limit=3
+
+### กรองด้วย shop และ maxPrice แบบคู่ ต้องได้ 200
+GET {{host}}/menus?shop=ร้านเจ๊นิด&maxPrice=55
+
+### ค้นหาอาหารหรือร้าน ไม่แยกตัวพิมพ์ใหญ่เล็ก ต้องได้ 200
+GET {{host}}/menus/search?q=แม่
+
+### อ่านเมนูรหัส 4 ต้องได้ 200
+GET {{host}}/menus/4
+
+### maxPrice ไม่ใช่จำนวนเต็มตั้งแต่ 0 ขึ้นไป ต้องได้ 400
+GET {{host}}/menus?maxPrice=-1
+
+### ค้นหาโดยไม่ส่ง q ต้องได้ 400
+GET {{host}}/menus/search
+
+### สร้างเมนูใหม่ ต้องได้ 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ส้มตำไทย",
+  "shop": "ครัวแม่",
+  "category": "rice",
+  "price": 45,
+  "spicyLevel": 3
+}
+
+### สร้างเมนู category ไม่ถูกต้อง ต้องได้ 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบ",
+  "shop": "ร้านทดสอบ",
+  "category": "fastfood",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### แก้ราคาของเมนูรหัส 4 ต้องได้ 200
+PATCH {{host}}/menus/4
+Content-Type: application/json
+
+{
+  "price": 65
+}
+
+### อ่านเมนูที่ไม่มี ต้องได้ 404
+GET {{host}}/menus/99
+
+### ลบเมนูรหัส 11 ต้องได้ 204
+DELETE {{host}}/menus/11
