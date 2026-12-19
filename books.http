@@ -1,0 +1,77 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการหน้าแรก
+GET {{host}}/books?page=1&limit=3
+
+### กรองหมวดหมู่
+GET {{host}}/books?category=programming
+
+### ค้นหา
+GET {{host}}/books/search?q=คอมพิวเตอร์
+
+### page ไม่ถูกต้อง
+GET {{host}}/books?page=0
+
+### limit เกินเพดาน
+GET {{host}}/books?limit=100
+
+### category ไม่ถูกต้อง
+GET {{host}}/books?category=unknown
+
+### สร้างหนังสือสำเร็จ
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "NestJS Validation",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 350,
+  "year": 2567
+}
+
+### ข้อมูลผิดชนิดและขอบเขต
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "ผู้ทดสอบ",
+  "category": "unknown_cat",
+  "price": "แพงมาก",
+  "year": -99
+}
+
+### POST ต้องตัด id และ isVerified ทิ้ง
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือแทรกแซงรหัส",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 300,
+  "year": 2567,
+  "isVerified": true
+}
+
+### PATCH Body ว่าง
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### PATCH ต้องปฏิเสธ id
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### Route Parameter ไม่ใช่ตัวเลข
+GET {{host}}/books/abc
+
+### ไม่พบรายการ
+GET {{host}}/books/99

@@ -1,32 +1,28 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { EquipmentsService } from './equipments.service.js';
-import { CreateEquipmentDto } from './dto/create-equipment.dto.js';
-import { UpdateEquipmentDto } from './dto/update-equipment.dto.js';
-
-const MAX_LIMIT = 50;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import {
+  CreateEquipmentSchema,
+  QueryEquipmentsSchema,
+  SearchEquipmentsSchema,
+  UpdateEquipmentSchema,
+  type CreateEquipmentDto,
+  type QueryEquipmentsDto,
+  type UpdateEquipmentDto,
+} from './schemas/equipment.schema.js';
 
 @Controller({ path: 'equipments', version: '1' })
 export class EquipmentsController {
   constructor(private readonly service: EquipmentsService) {}
 
   @Get()
-  findAll(@Query('type') type?: string, @Query('status') status?: string,
-    @Query('page') page = '1', @Query('limit') limit = '10') {
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
-    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-    }
-    if (!Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > MAX_LIMIT) {
-      throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-    }
-    return this.service.findAll(type, status, pageNumber, limitNumber);
+  findAll(@Query(new ZodValidationPipe(QueryEquipmentsSchema)) query: QueryEquipmentsDto) {
+    return this.service.findAll(query.category ?? query.type, query.status, query.page, query.limit);
   }
 
   @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-    return { data: this.service.search(q) };
+  search(@Query(new ZodValidationPipe(SearchEquipmentsSchema)) query: { q: string }) {
+    return { data: this.service.search(query.q) };
   }
 
   @Get(':id')
@@ -35,13 +31,21 @@ export class EquipmentsController {
   }
 
   @Post()
-  create(@Body() dto: CreateEquipmentDto) {
-    return this.service.create(dto);
+  create(@Body(new ZodValidationPipe(CreateEquipmentSchema)) dto: CreateEquipmentDto) {
+    const { category, type, ...input } = dto as CreateEquipmentDto & { type?: string };
+    return this.service.create({ ...input, type: (category ?? type) } as never);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateEquipmentDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateEquipmentSchema)) dto: UpdateEquipmentDto,
+  ) {
+    const { category, type, ...changes } = dto as UpdateEquipmentDto & { type?: string };
+    return this.service.update(id, {
+      ...changes,
+      ...(category || type ? { type: category ?? type } : {}),
+    } as never);
   }
 
   @Delete(':id')

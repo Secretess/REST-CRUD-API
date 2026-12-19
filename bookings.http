@@ -42,6 +42,44 @@ Content-Type: application/json
   "hours": 2
 }
 
+### สร้างการจองที่ไม่ใช่วันที่จริง ต้องได้ 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-02-31",
+  "startHour": 10,
+  "hours": 2
+}
+
+### สร้างการจองสิ้นสุดเกิน 20:00 ต้องได้ 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-12-13",
+  "startHour": 18,
+  "hours": 3
+}
+
+### PATCH Body ว่าง ต้องได้ 400
+PATCH {{host}}/bookings/3
+Content-Type: application/json
+
+{}
+
+### PATCH id ต้องปฏิเสธ 400
+PATCH {{host}}/bookings/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
 ### แก้จำนวนชั่วโมงจองรหัส 3 ต้องได้ 200
 PATCH {{host}}/bookings/3
 Content-Type: application/json
