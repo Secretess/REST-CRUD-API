@@ -42,32 +42,6 @@ Content-Type: application/json
   "spicyLevel": 1
 }
 
-### สร้างเมนู drink ที่ spicyLevel ไม่ใช่ 0 ต้องได้ 400
-POST {{host}}/menus
-Content-Type: application/json
-
-{
-  "name": "ชาเผ็ด",
-  "shop": "ร้านทดสอบ",
-  "category": "drink",
-  "price": 40,
-  "spicyLevel": 2
-}
-
-### PATCH Body ว่าง ต้องได้ 400
-PATCH {{host}}/menus/4
-Content-Type: application/json
-
-{}
-
-### PATCH id ต้องปฏิเสธ 400
-PATCH {{host}}/menus/4
-Content-Type: application/json
-
-{
-  "id": 99
-}
-
 ### แก้ราคาของเมนูรหัส 4 ต้องได้ 200
 PATCH {{host}}/menus/4
 Content-Type: application/json

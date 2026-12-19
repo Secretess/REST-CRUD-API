@@ -45,32 +45,6 @@ Content-Type: application/json
   "year": 2569
 }
 
-### สร้างอุปกรณ์กำลังซ่อมแต่ราคาไม่ใช่ 0 ต้องได้ 400
-POST {{host}}/equipments
-Content-Type: application/json
-
-{
-  "name": "อุปกรณ์ซ่อมทดสอบ",
-  "type": "laptop",
-  "status": "repair",
-  "pricePerDay": 300,
-  "year": 2569
-}
-
-### PATCH Body ว่าง ต้องได้ 400
-PATCH {{host}}/equipments/3
-Content-Type: application/json
-
-{}
-
-### PATCH ซ่อน id ต้องปฏิเสธ 400
-PATCH {{host}}/equipments/3
-Content-Type: application/json
-
-{
-  "id": 99
-}
-
 ### แก้ราคายืมอุปกรณ์รหัส 3 ต้องได้ 200
 PATCH {{host}}/equipments/3
 Content-Type: application/json

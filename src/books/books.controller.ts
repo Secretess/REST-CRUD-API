@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -12,17 +13,12 @@ import {
 } from '@nestjs/common';
 
 import { BooksService } from './books.service.js';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
-import {
-  CreateBookSchema,
-  QueryBooksSchema,
-  SearchBooksSchema,
-  UpdateBookSchema,
-  type CreateBookDto,
-  type QueryBooksDto,
-  type SearchBooksDto,
-  type UpdateBookDto,
-} from './schemas/book.schema.js';
+
+import { CreateBookDto } from './dto/create-book.dto.js';
+
+import { UpdateBookDto } from './dto/update-book.dto.js';
+
+const MAX_LIMIT = 50;
 
 @Controller({ path: 'books', version: '1' })
 export class BooksController {
@@ -30,14 +26,40 @@ export class BooksController {
 
   @Get()
   findAll(
-    @Query(new ZodValidationPipe(QueryBooksSchema)) query: QueryBooksDto,
+    @Query('category') category?: string,
+
+    @Query('page') page = '1',
+
+    @Query('limit') limit = '10',
   ) {
-    return this.booksService.findAll(query.category, query.page, query.limit);
+    const pageNumber = Number(page);
+
+    const limitNumber = Number(limit);
+
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+    }
+
+    if (
+      !Number.isInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > MAX_LIMIT
+    ) {
+      throw new BadRequestException(
+        `limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`,
+      );
+    }
+
+    return this.booksService.findAll(category, pageNumber, limitNumber);
   }
 
   @Get('search')
-  search(@Query(new ZodValidationPipe(SearchBooksSchema)) query: SearchBooksDto) {
-    return { data: this.booksService.search(query.q) };
+  search(@Query('q') q?: string) {
+    if (!q || q.trim() === '') {
+      throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
+    }
+
+    return { data: this.booksService.search(q) };
   }
 
   @Get(':id')
@@ -46,15 +68,12 @@ export class BooksController {
   }
 
   @Post()
-  create(@Body(new ZodValidationPipe(CreateBookSchema)) dto: CreateBookDto) {
+  create(@Body() dto: CreateBookDto) {
     return this.booksService.create(dto);
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(UpdateBookSchema)) dto: UpdateBookDto,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBookDto) {
     return this.booksService.update(id, dto);
   }
 
